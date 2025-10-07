@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive AI in RPL Compliance Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            /* Increase base font size to scale the entire rem-based UI up */
+            font-size: 125%;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+        }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'light-gray': '#abb5bf',
+                            'dark-blue': '#2e4d6b',
+                            'cyan': '#00bec7',
+                            'light-cyan': '#d2f0f0',
+                            'pink': '#e72582',
+                            'medium-cyan': '#aed9d9',
+                        }
+                    }
+                }
+            }
+        }
+        .custom-checkbox {
+            accent-color: #e72582;
+        }
+        .tab-button {
+            transition: all 0.2s ease-in-out;
+            border: 3px solid transparent;
+            border-bottom: none;
+            background-color: #2e4d6b;
+            color: #ffffff;
+        }
+        .tab-button:hover:not(.active) {
+            background-color: #3b5e81;
+            border-top-color: #aed9d9;
+        }
+        .tab-button.active {
+            color: #2e4d6b;
+            border-color: #00bec7;
+            border-bottom-color: transparent;
+            background-color: #ffffff;
+            position: relative;
+            z-index: 10;
+        }
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: -3px; /* Adjust for border */
+            right: -3px; /* Adjust for border */
+            height: 2px;
+            background-color: white;
+        }
+        .tab-panel, .modal, #discussion-section {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close-modal-button {
+            font-size: 2rem;
+            line-height: 1;
+        }
+        .risks-button {
+            background-color: #2e4d6b;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            transition: background-color 0.2s ease-in-out;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .risks-button:hover {
+            background-color: #3b5e81;
+        }
+        .vulnerable-persons-button {
+            background-color: #00bec7; /* brand-cyan */
+            color: #ffffff;
+            border-radius: 9999px; /* rounded-full */
+            width: 2.5rem; /* w-10 */
+            height: 2.5rem; /* h-10 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.1);
+            transition: all 0.2s ease-in-out;
+        }
+        .vulnerable-persons-button:hover {
+             background-color: #00a1a9; /* darker cyan */
+             transform: scale(1.1);
+        }
+        .principle-description-container {
+            background-color: #d2f0f0;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-left-width: 4px;
+            border-color: #00bec7;
+            border-top-right-radius: 0.375rem;
+            border-bottom-right-radius: 0.375rem;
+        }
+        .classification-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .classification-answer {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin-top: 0;
+        }
+        .classification-answer.revealed {
+            max-height: 500px; /* Adjust as needed */
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e72582;
+            color: white;
+            border-radius: 0.375rem;
+        }
+         .classification-answer.revealed h5 {
+            font-weight: bold;
+         }
+         .classification-answer.revealed p {
+            opacity: 0.9;
+            font-size: 0.875rem; /* text-sm */
+            margin-top: 0.5rem; /* mt-2 */
+         }
+
+    </style>
+</head>
+<body class="text-brand-dark-blue antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-brand-dark-blue mb-2">AI in RPL: An Interactive Compliance Framework</h1>
+            <p class="text-md md:text-lg text-gray-600 max-w-3xl mx-auto">
+                A strategic tool for education professionals to align AI-assisted RPL processes with the EU AI Act and standards like ISO/IEC 42001.
+            </p>
+        </header>
+
+        <div class="bg-brand-light-cyan/50 border-l-4 border-brand-cyan p-6 rounded-r-lg mb-8 md:mb-12 shadow-sm">
+            <h2 class="text-xl font-bold mb-2 text-brand-dark-blue">High-Risk Classification Context</h2>
+            <p class="text-gray-700">
+                Under the EU AI Act, AI systems used in education and vocational training—specifically for determining access or assigning individuals to institutions—are often classified as <strong>high-risk</strong>. This status demands stringent requirements for transparency, oversight, and fairness, especially when dealing with vulnerable applicants.
+            </p>
+        </div>
+
+        <div id="tabs-container" class="bg-white rounded-lg shadow-md overflow-hidden mb-8 md:mb-12">
+            <div id="tab-buttons" class="flex flex-wrap border-b-2 border-slate-200 px-2 pt-2 relative"></div>
+            <div id="tab-panels" class="p-4 md:p-6"></div>
+        </div>
+
+        <div id="discussion-section" class="bg-gray-50 rounded-lg p-6 shadow-md border-t-4 border-brand-pink">
+             <h2 class="text-2xl font-bold text-brand-dark-blue mb-4">Group Discussion & Strategy Session</h2>
+             <div id="discussion-content" class="space-y-4 text-gray-700">
+                <!-- Dynamic questions will be injected here -->
+             </div>
+        </div>
+
+    </div>
+
+    <!-- Risk Modal -->
+    <div id="risk-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+    <div id="risk-modal" class="modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-xl z-50 w-11/12 md:max-w-md hidden">
+        <div class="p-6 relative">
+            <button class="close-modal-button absolute top-2 right-4 text-gray-500 hover:text-gray-800" data-modal="risk-modal">&times;</button>
+            <h3 class="text-xl font-bold text-brand-dark-blue mb-4">Associated Risks</h3>
+            <div id="risk-modal-content" class="text-gray-700"></div>
+        </div>
+    </div>
+
+    <!-- Vulnerable Persons Modal -->
+    <div id="vulnerable-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+    <div id="vulnerable-modal" class="modal fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-xl z-50 w-11/12 md:max-w-md hidden">
+        <div class="p-6 relative">
+            <button class="close-modal-button absolute top-2 right-4 text-gray-500 hover:text-gray-800" data-modal="vulnerable-modal">&times;</button>
+            <h3 class="text-xl font-bold text-brand-dark-blue mb-4">Considerations for Migrant & Refugee Applicants</h3>
+            <div id="vulnerable-modal-content" class="text-gray-700"></div>
+        </div>
+    </div>
+
+
+    <script>
+        const principles = [
+            {
+                title: 'Transparency',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`,
+                description: 'This principle means being open and clear about when and how AI is used. For RPL, it involves explicitly informing candidates if an AI is providing guidance or assessing their evidence, ensuring they are never misled about interacting with a machine.',
+                useCase: 'An AI-powered chatbot guides a candidate through the initial RPL evidence-gathering process.',
+                risks: ['User mistrust or confusion.', 'Unrealistic expectations of AI capabilities.', 'Candidate frustration if human support is not easily accessible.'],
+                questions: ['How do we verify a candidate understands they are interacting with an AI?', 'What assumptions are made regarding a candidate\'s digital and AI literacy?', 'What are the procedural consequences if a candidate mistakes AI advice for a formal assessment outcome?'],
+                strategies: ['Initial interaction includes a clear disclaimer: "This is an AI-powered assistant."', 'Provide a continuously visible option to "Contact a Human Assessor".', 'Systematically label all AI-generated content as "AI-generated guidance."'],
+                riskClassification: {
+                    level: 'Limited Risk',
+                    justification: 'While the overall RPL process is high-risk, a simple chatbot that only provides guidance and does not make assessment decisions falls under "Limited Risk". Its primary obligation under the AI Act is transparency—ensuring the user knows they are interacting with an AI. If it started to filter or rank candidates, it would become a component of a high-risk system.'
+                },
+                vulnerableConsiderations: {
+                    risks: ['AI translations may miss crucial cultural or linguistic nuance, leading to miscommunication.', 'The concept of "AI" itself may be unfamiliar, causing distress or mistrust.', 'Automated systems may feel impersonal and intimidating to someone in a traumatic situation.'],
+                    strategies: ['Use professional human translators to audit and refine AI-generated guidance in multiple languages.', 'Provide simple, visual guides (videos) explaining the AI\'s role.', 'Ensure the human contact option connects to an assessor with cross-cultural communication training.']
+                },
+                discussion: [
+                    'What is one key piece of information a candidate <strong>must</strong> know when using the AI chatbot example?',
+                    'From a candidate\'s view, what is the biggest difference between talking to an AI and a human assessor?',
+                    'How could we explain the AI\'s purpose to someone with very low digital literacy?'
+                ]
+            },
+            {
+                title: 'Human Oversight',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`,
+                description: 'This principle ensures that a qualified human is always in control and can intervene or override an AI decision. In RPL, it means a human assessor must always have the final say over any AI recommendation, especially in high-stakes assessments.',
+                useCase: 'An AI tool provides a "confidence score" on a candidate\'s portfolio.',
+                risks: ['Automation bias leading to \'rubber-stamping\' rather than expert review.', 'Failure to recognise nuanced, trade-specific evidence that the AI misinterprets.', 'Erosion of professional judgement and de-skilling of qualified assessors over time.'],
+                questions: ['What evidence is needed for an assessor to confidently override the AI’s score?', 'How would an assessor justify a decision that contradicts the AI\'s recommendation?', 'What governance is needed to mitigate automation bias among assessors?'],
+                strategies: ['Clearly label AI output as a "recommendation," not a "result."', 'Ensure assessors have full, unfettered access to all original evidence.', 'Institutional RPL policy must state final judgement rests with the human assessor.'],
+                riskClassification: {
+                    level: 'High-Risk',
+                    justification: 'This AI system directly influences the assessment of a candidate\'s portfolio. As it is used for "determining access... to educational and vocational training institutions," it falls under the "High-Risk" category in Annex III of the EU AI Act. This mandates robust human oversight, high-quality data, and clear documentation.'
+                },
+                vulnerableConsiderations: {
+                    risks: ['An AI may not recognise the validity of non-traditional evidence, like a statutory declaration instead of a formal certificate.', 'Culturally specific examples of work may be misinterpreted by the AI, resulting in a unfairly low score.', 'An assessor may be less likely to question an AI score when dealing with a complex, translated case.'],
+                    strategies: ['Mandate that any portfolio containing non-traditional evidence be reviewed by at least two human assessors.', 'Implement specific training for assessors on identifying and overriding AI errors in cross-cultural contexts.', 'Require a human-written justification for the final RPL outcome that cannot simply reference the AI\'s score.']
+                },
+                discussion: [
+                    'In the example, what is the main purpose of the human assessor?',
+                    'Why might an assessor be tempted to trust the AI\'s "confidence score" without checking?',
+                    'What kind of training would an assessor need to effectively oversee this AI tool?'
+                ]
+            },
+            {
+                title: 'Accuracy & Robustness',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>`,
+                description: 'This requires that the AI system performs reliably and correctly, especially with unexpected inputs. For RPL, the AI must be able to handle diverse evidence, different languages, and unconventional career paths without failing or making critical errors.',
+                useCase: 'An AI system maps a candidate\'s experience to units of competency.',
+                risks: ['Incorrectly mapping skills, leading to unfair outcomes.', 'System failure with non-standard data (e.g., international CVs).', 'Performance degradation as qualifications and standards evolve.'],
+                questions: ['How do we validate the AI\'s understanding of nuanced professional skills?', 'What assumptions does the AI make about a "standard" career trajectory or portfolio?', 'How do we ensure that testing performance translates to fair real-world outcomes?'],
+                strategies: ['Conduct documented validation testing against "gold standard" portfolios.', 'Establish a formal process for manual mapping of unrecognized evidence.', 'Ensure vendor provides regular system updates and performance reports.'],
+                 riskClassification: {
+                    level: 'High-Risk',
+                    justification: 'Because this system is making substantive assessments about a candidate\'s qualifications which are used to determine access to education, it is classified as "High-Risk" under the EU AI Act. The accuracy of the competency mapping is critical to the fairness of the outcome.'
+                },
+                vulnerableConsiderations: {
+                    risks: ['The AI may fail entirely when presented with evidence in a language it wasn\'t extensively trained on.', 'Photos or witness statements may lack the metadata the AI expects, causing processing errors.', 'The system could generate "hallucinations" – plausible but incorrect competency maps based on misinterpreted evidence.'],
+                    strategies: ['Use a "human-in-the-loop" approach where a human must validate every single competency match suggested by the AI.', 'Have a clear escalation path for evidence that the AI cannot process, sending it directly to a specialist assessor.', 'Demand detailed reports from the AI vendor on the linguistic and cultural diversity of its training data.']
+                },
+                discussion: [
+                    'What kind of unusual evidence from a candidate might "confuse" the AI in the example?',
+                    'If the AI makes a mistake, who is most affected and how?',
+                    'How could we test if this AI tool works just as well for a local mechanic as it does for an overseas engineer?'
+                ]
+            },
+            {
+                title: 'Fairness & Non-Discrimination',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>`,
+                description: 'This principle demands that the AI must not create or reinforce unfair biases against any person or group. In RPL, the AI must assess all candidates equitably, regardless of their background, language, disability, or how they present their evidence.',
+                useCase: 'An AI tool screens initial RPL expressions of interest to prioritise candidates.',
+                risks: ['Reinforcing historical biases from training data.', 'Systematically disadvantaging protected cohorts.', 'Legal and reputational damage from discriminatory practices.'],
+                questions: ['How can we be certain that our bias-auditing data is truly representative and sufficient?', 'How would this automated process be perceived by someone with a non-traditional career path?', 'What are the unforeseen risks of anonymising data as a method to prevent bias?'],
+                strategies: ['Anonymise personally identifiable information before AI processing where feasible.', 'Periodically audit outcomes against applicant demographics for statistical disparities.', 'Establish clear, non-AI pathways for appeals or alternative assessment.'],
+                riskClassification: {
+                    level: 'High-Risk',
+                    justification: 'Any AI system that "is to be used to dispatch... persons" or prioritise them for services is considered high-risk. Screening and prioritising candidates for RPL falls directly into this category, as it significantly impacts a person\'s opportunity to have their skills recognised.'
+                },
+                vulnerableConsiderations: {
+                    risks: ['The AI\'s training data may associate "success" with Western-style resumes and career paths, unfairly penalising others.', 'Linguistic patterns in translated documents from certain regions could be inadvertently flagged as low-potential.', 'Anonymising data to prevent bias could strip away crucial context needed to understand a refugee\'s experience.'],
+                    strategies: ['Ensure that any AI screening is only for support identification, not for filtering or rejection.', 'Regularly audit AI recommendations against final human decisions, specifically looking for disparities across national origins or language groups.', 'Maintain a fully human-led application pathway that bypasses any AI screening entirely.']
+                },
+                discussion: [
+                    'In the example, which groups of people might be accidentally disadvantaged by an AI screening tool?',
+                    'What does a "fair" prioritisation process look like in your organisation?',
+                    'If the AI is biased, is it the AI\'s fault or the fault of the data it was trained on? Why?'
+                ]
+            },
+            {
+                title: 'Accountability & Data Governance',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>`,
+                description: 'This covers the need for clear responsibility for the AI\'s actions and the robust protection of the data it uses. For RPL, this involves securing sensitive personal information and establishing who is legally liable if the AI system makes a mistake.',
+                useCase: 'A third-party platform provides the backend AI assessment technology.',
+                risks: ['Data breaches of sensitive personal information.', 'Lack of legal recourse if third-party AI fails.', 'Non-compliance with data protection regulations (e.g., GDPR).'],
+                questions: ['What specific data threats does this implementation introduce to our ecosystem?', 'What assumptions are we making about our vendor\'s compliance with the EU AI Act?', 'Beyond legal liability, what are the reputational consequences of a vendor data breach?'],
+                strategies: ['Establish a comprehensive Data Processing Agreement (DPA) with the vendor.', 'Procure and review vendor-supplied AI model cards and technical documentation.', 'Update institutional privacy policy to explicitly detail the use of third-party AI.'],
+                riskClassification: {
+                    level: 'High-Risk',
+                    justification: 'When using a third-party AI system for a high-risk purpose like RPL assessment, the deploying organisation (the RTO or university) retains accountability. The entire system is classified as "High-Risk", and the organisation is responsible for ensuring the vendor meets all the necessary compliance requirements.'
+                },
+                vulnerableConsiderations: {
+                    risks: ['A data breach could expose an individual\'s asylum status or other highly sensitive information, putting them at risk.', 'Applicant data could be stored in jurisdictions with weaker data protection laws.', 'It may be unclear who is legally liable if a flawed AI translation from a third-party vendor leads to an unfair outcome.'],
+                    strategies: ['Include specific data sovereignty clauses in vendor contracts, requiring all data to be stored and processed within Australia.', 'Conduct heightened security and privacy due diligence on any vendor who will handle this type of data.', 'Create a clear, plain-language policy that explains to applicants exactly how their data is used, stored, and protected by both our organisation and any third-party AI provider.']
+                },
+                discussion: [
+                    'In the example, if a candidate\'s data is breached, who should they contact first: us or the vendor?',
+                    'What is one question you would ask an AI vendor about how they protect your candidates\' data?',
+                    'How is accountability different when we build an AI tool ourselves versus when we buy one?'
+                ]
+            }
+        ];
+
+        const tabButtonsContainer = document.getElementById('tab-buttons');
+        const tabPanelsContainer = document.getElementById('tab-panels');
+        const discussionContent = document.getElementById('discussion-content');
+        
+        const riskModalOverlay = document.getElementById('risk-modal-overlay');
+        const riskModal = document.getElementById('risk-modal');
+        const riskModalContent = document.getElementById('risk-modal-content');
+
+        const vulnerableModalOverlay = document.getElementById('vulnerable-modal-overlay');
+        const vulnerableModal = document.getElementById('vulnerable-modal');
+        const vulnerableModalContent = document.getElementById('vulnerable-modal-content');
+
+        const updateDiscussionQuestions = (index) => {
+            const principle = principles[index];
+            discussionContent.innerHTML = principle.discussion.map(q => `
+                <div class="p-4 bg-white rounded-md shadow-sm">
+                    <p class="font-semibold">${q}</p>
+                </div>
+            `).join('');
+        };
+
+        principles.forEach((principle, index) => {
+            const button = document.createElement('button');
+            button.className = `tab-button p-4 font-semibold flex items-center justify-center text-sm md:text-base rounded-t-md mr-1 mb-2`;
+            button.dataset.index = index;
+            button.innerHTML = `${principle.icon} ${principle.title}`;
+            if (index === 0) button.classList.add('active');
+            tabButtonsContainer.appendChild(button);
+
+            const panel = document.createElement('div');
+            panel.id = `panel-${index}`;
+            panel.className = 'tab-panel';
+            if (index !== 0) panel.classList.add('hidden');
+            panel.innerHTML = `
+                <div class="principle-description-container">
+                    <h3 class="text-lg font-bold text-brand-dark-blue mb-2">${principle.title}</h3>
+                    <p class="text-gray-700">${principle.description}</p>
+                </div>
+
+                <div class="mb-6 pb-6 border-b">
+                    <div class="bg-gray-50 p-4 rounded-md">
+                        <h4 class="font-bold text-brand-dark-blue mb-2">EU AI Act Risk Classification Challenge</h4>
+                        <p class="text-xs text-gray-600 mb-4">Review the principle and use case, then classify the example according to the EU AI Act.</p>
+                        <div class="flex flex-col sm:flex-row gap-3 classification-buttons">
+                           <button class="classification-button flex-1 p-3 rounded-full text-white font-bold" style="background-color: #2e4d6b;" data-choice="High-Risk">High-Risk</button>
+                           <button class="classification-button flex-1 p-3 rounded-full text-white font-bold" style="background-color: #00bec7;" data-choice="Limited Risk">Limited Risk</button>
+                           <button class="classification-button flex-1 p-3 rounded-full text-white font-bold" style="background-color: #aed9d9;" data-choice="Minimal Risk">Minimal Risk</button>
+                        </div>
+                        <div class="classification-answer">
+                            <h5>Correct Classification: <span class="classification-level"></span></h5>
+                            <p class="classification-justification"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-50 p-4 rounded-md flex flex-col">
+                        <h4 class="font-bold mb-2 text-brand-dark-blue border-b pb-2">Example AI Use Case</h4>
+                        <p class="text-gray-700 text-sm flex-grow">${principle.useCase}</p>
+                         <button class="risks-button mt-4" data-index="${index}">RISK</button>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-md">
+                        <h4 class="font-bold mb-2 text-brand-dark-blue border-b pb-2">Key Compliance Questions</h4>
+                        <div class="space-y-3 mt-3">${principle.questions.map(q => `
+                            <label class="flex items-center text-sm text-gray-700">
+                                <input type="checkbox" class="custom-checkbox h-4 w-4 mr-3 rounded"><span>${q}</span>
+                            </label>`).join('')}
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-md">
+                        <div class="flex justify-between items-start">
+                             <h4 class="font-bold mb-2 text-brand-dark-blue border-b pb-2">Best Practice & Risk Monitoring</h4>
+                             <button class="vulnerable-persons-button" title="Considerations for Migrant & Refugee Applicants" data-index="${index}">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                             </button>
+                        </div>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700 text-sm mt-3">${principle.strategies.map(s => `<li>${s}</li>`).join('')}</ul>
+                    </div>
+                </div>
+            `;
+            tabPanelsContainer.appendChild(panel);
+        });
+
+        tabButtonsContainer.addEventListener('click', (e) => {
+            const clickedButton = e.target.closest('.tab-button');
+            if (!clickedButton) return;
+            
+            const targetIndex = clickedButton.dataset.index;
+            tabButtonsContainer.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            clickedButton.classList.add('active');
+            
+            tabPanelsContainer.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.id === `panel-${targetIndex}` ? panel.classList.remove('hidden') : panel.classList.add('hidden');
+            });
+            updateDiscussionQuestions(targetIndex);
+        });
+        
+        const openModal = (modalType, index) => {
+            const principle = principles[index];
+            let content = '';
+            let modal, overlay;
+
+            if (modalType === 'risk') {
+                modal = riskModal;
+                overlay = riskModalOverlay;
+                content = `<ul class="list-disc list-inside space-y-2 text-sm">${principle.risks.map(r => `<li>${r}</li>`).join('')}</ul>`;
+                riskModalContent.innerHTML = content;
+            } else if (modalType === 'vulnerable') {
+                modal = vulnerableModal;
+                overlay = vulnerableModalOverlay;
+                content = `
+                    <h5 class="font-bold text-sm mb-2">Additional Risks:</h5>
+                    <ul class="list-disc list-inside space-y-2 text-sm mb-4">${principle.vulnerableConsiderations.risks.map(r => `<li>${r}</li>`).join('')}</ul>
+                    <h5 class="font-bold text-sm mb-2">Additional Strategies:</h5>
+                    <ul class="list-disc list-inside space-y-2 text-sm">${principle.vulnerableConsiderations.strategies.map(s => `<li>${s}</li>`).join('')}</ul>
+                `;
+                vulnerableModalContent.innerHTML = content;
+            }
+            
+            overlay.classList.remove('hidden');
+            modal.classList.remove('hidden');
+        };
+
+        const closeModal = (modalType) => {
+            let modal, overlay;
+             if (modalType === 'risk-modal' || modalType === 'risk-modal-overlay') {
+                modal = riskModal;
+                overlay = riskModalOverlay;
+            } else {
+                modal = vulnerableModal;
+                overlay = vulnerableModalOverlay;
+            }
+            overlay.classList.add('hidden');
+            modal.classList.add('hidden');
+        };
+
+        tabPanelsContainer.addEventListener('click', (e) => {
+            const riskBtn = e.target.closest('.risks-button');
+            const vulBtn = e.target.closest('.vulnerable-persons-button');
+            const classBtn = e.target.closest('.classification-button');
+
+            if (riskBtn) {
+                openModal('risk', riskBtn.dataset.index);
+            } else if (vulBtn) {
+                openModal('vulnerable', vulBtn.dataset.index);
+            } else if (classBtn) {
+                if(classBtn.disabled) return;
+                
+                const panel = classBtn.closest('.tab-panel');
+                const panelIndex = panel.id.split('-')[1];
+                const principle = principles[panelIndex];
+                const choice = classBtn.dataset.choice;
+                const correctAnswer = principle.riskClassification.level;
+
+                if (choice === correctAnswer) {
+                    const answerContainer = panel.querySelector('.classification-answer');
+                    panel.querySelector('.classification-level').textContent = correctAnswer;
+                    panel.querySelector('.classification-justification').textContent = principle.riskClassification.justification;
+                    
+                    panel.querySelectorAll('.classification-button').forEach(btn => {
+                        btn.disabled = true;
+                        btn.style.cursor = 'not-allowed';
+                        if (btn.dataset.choice === correctAnswer) {
+                            btn.style.backgroundColor = '#e72582'; // brand-pink
+                            btn.style.outline = '4px solid #e72582';
+                        } else {
+                           btn.style.opacity = '0.5';
+                        }
+                    });
+
+                    setTimeout(() => {
+                        answerContainer.classList.add('revealed');
+                    }, 300);
+                } else {
+                    const originalText = classBtn.textContent;
+                    const originalBg = classBtn.style.backgroundColor;
+                    
+                    classBtn.disabled = true;
+                    classBtn.textContent = 'Incorrect, try again.';
+                    classBtn.style.backgroundColor = '#abb5bf'; // brand-light-gray
+                    
+                    setTimeout(() => {
+                        classBtn.disabled = false;
+                        classBtn.textContent = originalText;
+                        classBtn.style.backgroundColor = originalBg;
+                    }, 1500);
+                }
+            }
+        });
+
+        document.querySelectorAll('.close-modal-button').forEach(btn => {
+            btn.addEventListener('click', (e) => closeModal(e.target.dataset.modal));
+        });
+        document.getElementById('risk-modal-overlay').addEventListener('click', () => closeModal('risk-modal-overlay'));
+        document.getElementById('vulnerable-modal-overlay').addEventListener('click', () => closeModal('vulnerable-modal-overlay'));
+
+        // Initialise discussion questions for the first tab
+        updateDiscussionQuestions(0);
+
+    </script>
+
+</body>
+</html>
+
